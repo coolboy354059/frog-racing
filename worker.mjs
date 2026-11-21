@@ -64,6 +64,7 @@ export class RaceRoom{
   message(uid,data){
     const m=this.members.get(uid);if(!m||typeof data!=='string'||data.length>80)return;
     if(data==='start'&&this.phase==='lobby'&&uid===this.host&&this.members.size>=2){
+      clearTimeout(this.expiry);this.expiry=null;
       this.phase='race';this.elapsed=-3;this.finishers=0;this.total=this.members.size;
       let i=0;for(const entry of this.members.values()){entry.car.lane=(i++-(this.total-1)/2)*Math.min(2.4,10/this.total);}
       this.send({type:'start',total:this.total});this.last=Date.now();this.snapshot();

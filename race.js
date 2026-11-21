@@ -20,7 +20,7 @@ function refreshGarage(){
     $('cart').options[i].textContent=carts[i][0]+(unlocked?'':' · '+carts[i][5]+' coins');
   }
   $('buy').hidden=owned;$('buy').disabled=purchasing||!wallet||wallet.balance<price||!navigator.locks;
-  $('buy').textContent=wallet&&wallet.balance<price?'Need '+(price-wallet.balance)+' more coins':'Buy for '+price+' coins';
+  $('buy').textContent=!navigator.locks?'This browser cannot buy carts safely':wallet&&wallet.balance<price?'Need '+(price-wallet.balance)+' more coins':'Buy for '+price+' coins';
   $('start').disabled=!owned||purchasing;$('online').disabled=!owned||purchasing;
 }
 $('buy').onclick=async()=>{
@@ -33,19 +33,27 @@ $('buy').onclick=async()=>{
   finally{purchasing=false;refreshGarage();}
 };
 addEventListener('storage',e=>{if(e.key===null||e.key==='frogJumperWalletCoins'||e.key==='frogRacingOwnedCarts')refreshGarage();});
-let countedPickups=0,coinSaveFailed=false;
+let countedPickups=0,pendingCoins=0,coinSaveFailed=false,coinSaveInFlight=false;
+function savePendingCoins(){
+  if(coinSaveInFlight||pendingCoins<=0)return;
+  const amount=pendingCoins;pendingCoins=0;coinSaveInFlight=true;
+  Promise.resolve().then(()=>earnCoins(amount)).then(()=>{
+    coinSaveInFlight=false;coinSaveFailed=false;refreshGarage();savePendingCoins();
+  }).catch(()=>{coinSaveInFlight=false;pendingCoins+=amount;coinSaveFailed=true;});
+}
 function creditPickups(total){
-  if(total<=countedPickups)return;
-  const amount=total-countedPickups;
-  countedPickups=total;
-  Promise.resolve().then(()=>earnCoins(amount)).then(refreshGarage).catch(()=>{coinSaveFailed=true;});
+  if(total>countedPickups){pendingCoins+=total-countedPickups;countedPickups=total;}
+  savePendingCoins();
 }
 function rewardFinish(rank){
   const coins=rank===1?15:rank<=3?10:5;
   const result=$('result').textContent;
   Promise.resolve().then(()=>earnCoins(coins)).then(()=>{
     refreshGarage();if($('result').textContent===result)$('result').textContent+=' · +'+coins+' coins';
-  }).catch(()=>{if($('result').textContent===result)$('result').textContent+=' · Reward could not be saved';});
+  }).catch(()=>{
+    pendingCoins+=coins;coinSaveFailed=true;savePendingCoins();
+    if($('result').textContent===result)$('result').textContent+=' · Reward saving will retry';
+  });
 }
 function selectCart(){refreshGarage();cart=carts[$('cart').selectedIndex];$('spec').textContent=Math.round(cart[2]*3.6)+' km/h · '+(cart[4]>=11?'Quick steering':cart[2]>=41?'High top speed':'All-round handling');}
 selectCart();buildTrack();
@@ -83,24 +91,32 @@ const place=()=>1+(connection?departedFinishers:0)+racers.filter(r=>r.s>player.s
 const ordinal=p=>p+(['','st','nd','rd'][p]||'th');
 function inputMask(){return Number(held('arrowup','w'))+2*held('arrowdown','s')+4*held('arrowleft','a')+8*held('arrowright','d');}
 function step(dt){
-  if(state==='garage'||state==='lobby'){preview+=dt*5;return;}
+  if(state==='garage'||state==='lobby'||state==='finish'){preview+=dt*5;return;}
   if(state!=='race')return;
   if(connection){onlineStep(dt);return;}
   if(countdown>0){countdown-=dt;return;}
   clock+=dt;
   drive(player,circuit,inputMask(),dt);creditPickups(player.pickups||0);boost=player.boost;
+  // Check the player's finish before the bots move, so a same-frame photo finish goes to the player.
+  if(player.s>=3*length){
+    $('online').hidden=false;state='finish';$('result').textContent='Finished '+ordinal(place())+' of 9 · '+clock.toFixed(1)+' seconds';rewardFinish(place());
+    $('panel').hidden=false;$('setup').hidden=false;$('start').textContent='Race again →';$('back').hidden=false;$('hud').hidden=true;$('touch').hidden=true;
+    return;
+  }
   racers.forEach((r,i)=>{
     const target=31+i*.8+2*Math.sin(clock*.4+i);
     r.v=Math.min(target,r.v+dt*(10+i*.5));r.s+=r.v*dt;
     r.lane=(i%2?2.4:-2.4)+1.2*Math.sin(r.s*.024+i);
-    if(Math.abs(r.s-player.s)<2.6&&Math.abs(r.lane-player.lane)<1.65&&player.v>r.v){
-      player.v=r.v*.92;player.lane=clamp(player.lane+(player.lane>=r.lane?.35:-.35),-9,9);
+    // Wrap the gap by circuit length so bots still collide when lapped.
+    const gap=wrap(r.s-player.s+length/2,length)-length/2;
+    if(Math.abs(gap)<2.6&&Math.abs(r.lane-player.lane)<1.65){
+      if(player.v>r.v){
+        player.v=r.v*.92;player.lane=clamp(player.lane+(player.lane>=r.lane?.35:-.35),-9,9);
+      }else if(r.v>player.v){
+        r.v=player.v*.92;r.lane=clamp(r.lane+(r.lane>=player.lane?.35:-.35),-9,9);
+      }
     }
   });
-  if(player.s>=3*length){
-    $('online').hidden=false;state='finish';$('result').textContent='Finished '+ordinal(place())+' of 9 · '+clock.toFixed(1)+' seconds';rewardFinish(place());
-    $('panel').hidden=false;$('setup').hidden=false;$('start').textContent='Race again →';$('back').hidden=false;$('hud').hidden=true;$('touch').hidden=true;
-  }
 }
 // Transform world coordinates into a chase camera with a near clipping plane.
 function view(p){const dx=p.x-camera.x,dz=p.z-camera.z;return [dx*camera.fz-dz*camera.fx,p.y-camera.y,dx*camera.fx+dz*camera.fz];}

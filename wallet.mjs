@@ -8,7 +8,13 @@ export function walletSnapshot(){
   if(!Number.isSafeInteger(value)||value<0||!Array.isArray(saved))throw new Error('Unreadable wallet');
   return {balance:value,owned:new Set([0,...saved.filter(Number.isSafeInteger)])};
 }
+// Browsers without Web Locks still save earned coins; purchases stay locked-only.
+function withEconomyLock(work){
+  if(navigator.locks?.request)return navigator.locks.request(economyLock,work);
+  return Promise.resolve().then(work);
+}
 export function buyCart(id,price){
+  if(!navigator.locks?.request)return Promise.reject(new Error('Web Locks unavailable'));
   return navigator.locks.request(economyLock,()=>{
     const {balance,owned}=walletSnapshot();
     if(owned.has(id))return true;
@@ -22,7 +28,7 @@ export function buyCart(id,price){
   });
 }
 export function earnCoins(amount){
-  return navigator.locks.request(economyLock,()=>{
+  return withEconomyLock(()=>{
     const {balance}=walletSnapshot();
     localStorage.setItem(balanceKey,String(Math.min(Number.MAX_SAFE_INTEGER,balance+amount)));
   });
