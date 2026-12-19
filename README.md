@@ -25,7 +25,7 @@ In an online race, **Leave race** takes you back to the garage. The other frogs 
 
 ## Garage and circuits
 
-There are 15 carts. Cherry Rocket is free. Preview any other cart in the garage and select **Buy** to unlock it for solo and multiplayer races. Try **Petal Pilot** for quick steering, **Jupiter Express** for the highest top speed, or **Cherry Rocket** for a mix of both. The garage shows each cart’s top speed before you start.
+There are 16 carts. Cherry Rocket is free. Preview any other cart in the garage and select **Buy** to unlock it for solo and multiplayer races. Try **Petal Pilot** for quick steering, **Jupiter Express** for the highest top speed, or **Cherry Rocket** for a mix of both. The garage shows each cart’s top speed before you start.
 
 ### Shared coins
 
@@ -40,6 +40,7 @@ Frog Racing and Frog Jumper 2D use the same coin balance when you play their Git
 | Plum Buggy | 35 |
 | Blue Dart | 40 |
 | Bubble Racer | 45 |
+| Holly Hopper | 45 |
 | Tangerine Turbo | 55 |
 | Comet Cab | 60 |
 | Midnight Meteor | 65 |

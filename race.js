@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const canvas = $('world'), ctx = canvas.getContext('2d');
-import { carts, tracks, makeCircuit, drive, halfWidth, padLane, coinsPerLap, trackCoin } from './shared.mjs?v=garage-2';
+import { carts, tracks, makeCircuit, drive, halfWidth, padLane, coinsPerLap, trackCoin } from './shared.mjs?v=garage-3';
 import { walletSnapshot, buyCart, earnCoins } from './wallet.mjs';
 const TAU=Math.PI*2,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),wrap=(n,m)=>((n%m)+m)%m;
 let circuit, track, points, length, locationAt, cart, racers=[], player, state='garage',last=0,clock=0,countdown=3,preview=0,boost=0;
@@ -220,6 +220,7 @@ function cartModel(id){
     if(id===12)for(const side of [-1,1])box(side*1.01,.19,0,.13,.09,1.55,'#b6ebff');
     if(id===13)for(const side of [-1,1])box(side*.82,.91,-.80,.15,.32,.45,'#ffab37');
     if(id===14)oval(0,.81,0,1.43,.10,1.50,'#ffda8f');
+    if(id===15){box(0,1.34,-1.12,.34,.12,.12,'#e63946');for(const side of [-1,1])oval(side*.52,.98,1.05,.15,.13,.15,'#e63946');}
   });modelCache.set(key,mesh);return mesh;
 }
 function kart(r){

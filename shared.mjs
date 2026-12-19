@@ -6,7 +6,8 @@ export const carts = [
   ['Midnight Meteor','#7085af',43,11,8,65],
   ['Acorn Buggy','#bc7145',36,19,13,20], ['Dragonfly GT','#24bfa0',42,14,10,75],
   ['Comet Cab','#ffbd32',40,16,11,60], ['Glacier Glide','#99daff',41,15,12,85],
-  ['Volcano Viper','#e64827',44,12,9,100], ['Jupiter Express','#db9158',45,11,8,125]
+  ['Volcano Viper','#e64827',44,12,9,100], ['Jupiter Express','#db9158',45,11,8,125],
+  ['Holly Hopper','#2e9e4f',41,14,11,45]
 ];
 // Radius harmonics shape each closed circuit. Heights, colors and scenery vary by venue.
 export const tracks = [
